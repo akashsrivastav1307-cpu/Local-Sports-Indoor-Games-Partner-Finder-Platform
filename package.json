@@ -1,0 +1,17 @@
+{
+  "name": "local-sports-partner-finder",
+  "version": "1.0.0",
+  "description": "Local Sports & Indoor Games Partner Finder Platform",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y serve ."
+  },
+  "keywords": [
+    "sports-partner-finder",
+    "indoor-games",
+    "community",
+    "matchup"
+  ],
+  "author": "Antigravity",
+  "license": "ISC"
+}

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatchUp - Local Sports & Games Partner Finder</title>
+    <meta name="description" content="Discover and connect with local playing partners for indoor and outdoor games in your neighborhood, society, and clubhouses.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- SVG Gradients for Icons -->
+    <svg style="width:0; height:0; position:absolute;" aria-hidden="true">
+        <defs>
+            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#14b8a6" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Header / Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="#" class="logo" onclick="navigateTo('landing'); return false;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M12 8v8"></path>
+                    <path d="M8 12h8"></path>
+                </svg>
+                <span>MatchUp</span>
+            </a>
+
+            <!-- Menu items shown when logged in -->
+            <ul class="nav-menu">
+                <li class="nav-item" id="nav-dash"><a href="#" onclick="navigateTo('dashboard'); return false;">Dashboard</a></li>
+                <li class="nav-item" id="nav-find"><a href="#" onclick="navigateTo('finder'); return false;">Find Partners</a></li>
+                <li class="nav-item" id="nav-req"><a href="#" onclick="navigateTo('requests'); return false;">Play Requests</a></li>
+                <li class="nav-item" id="nav-comm"><a href="#" onclick="navigateTo('communities'); return false;">Communities</a></li>
+                <li class="nav-item" id="nav-admin" style="display:none;"><a href="#" onclick="navigateTo('admin'); return false;">Admin</a></li>
+            </ul>
+
+            <!-- Auth Buttons & User Dropdown Widget -->
+            <div class="nav-auth-section">
+                <!-- Logged Out Widget -->
+                <div class="nav-auth" id="header-auth-widget">
+                    <button class="btn btn-secondary btn-sm" onclick="toggleAuthView('login'); navigateTo('auth');">Sign In</button>
+                    <button class="btn btn-primary btn-sm" onclick="toggleAuthView('register'); navigateTo('auth');">Join Platform</button>
+                </div>
+
+                <!-- Logged In Widget -->
+                <div class="user-menu-widget" id="header-user-widget" style="display:none;">
+                    <div class="notification-bell" onclick="navigateTo('requests'); setRequestsTab('incoming');" title="Pending Play Requests">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="notification-badge" id="notif-badge" style="display:none;">0</span>
+                    </div>
+
+                    <button class="user-avatar-btn" onclick="navigateTo('profile')" title="View/Edit My Profile">
+                        <div class="user-avatar" id="header-avatar-circle">M</div>
+                        <span id="header-avatar-name" style="max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">User</span>
+                    </button>
+
+                    <button class="btn btn-secondary btn-sm" onclick="logout()" title="Sign Out">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN SECTIONS -->
+
+    <!-- Section 1: Landing Page -->
+    <main class="app-section active" id="section-landing">
+        <div class="container">
+            <section class="landing-hero">
+                <div class="hero-content">
+                    <h1>Connect & Play With Nearby Partners</h1>
+                    <p>Find Chess players in your building, Badminton buddies at the local club, or Table Tennis partners at the clubhouse. Say goodbye to coordination struggles.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="toggleAuthView('register'); navigateTo('auth');">Get Started Free</button>
+                        <button class="btn btn-secondary" onclick="toggleAuthView('login'); navigateTo('auth');">Find Nearby Matches</button>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="landing-stat-users">0</span>
+                            <span class="stat-label">Registered Players</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="landing-stat-requests">0</span>
+                            <span class="stat-label">Active Requests</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="landing-stat-matches">0</span>
+                            <span class="stat-label">Successful Matches</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-visual">
+                    <div class="visual-backdrop"></div>
+                    <div class="visual-cards-container">
+                        <!-- Card 1 Chess Match -->
+                        <div class="preview-card preview-card-1">
+                            <div class="preview-header">
+                                <div class="preview-avatar">PK</div>
+                                <div class="preview-meta">
+                                    <h4>Priya Kapoor</h4>
+                                    <span>📍 Society clubhouse</span>
+                                </div>
+                            </div>
+                            <div class="preview-tags">
+                                <span class="badge badge-primary">Chess</span>
+                                <span class="badge badge-secondary">Intermediate</span>
+                            </div>
+                            <button class="preview-match-btn" onclick="toggleAuthView('login'); navigateTo('auth');">Send Play Request</button>
+                        </div>
+                        
+                        <!-- Card 2 Badminton Match -->
+                        <div class="preview-card preview-card-2">
+                            <div class="preview-header">
+                                <div class="preview-avatar" style="background: linear-gradient(135deg, #14b8a6, #ec4899);">NS</div>
+                                <div class="preview-meta">
+                                    <h4>Neha Sharma</h4>
+                                    <span>📍 Shanti Vihar Grounds</span>
+                                </div>
+                            </div>
+                            <div class="preview-tags">
+                                <span class="badge badge-primary">Badminton</span>
+                                <span class="badge badge-success">Advanced</span>
+                            </div>
+                            <button class="preview-match-btn" onclick="toggleAuthView('login'); navigateTo('auth');">Send Play Request</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Value Proposition Features -->
+            <section class="features-section">
+                <div class="section-header">
+                    <h2>How MatchUp Solves Game Coordination</h2>
+                    <p>Forget informal WhatsApp groups. Find players, schedule times, and coordinate easily inside a secure portal.</p>
+                </div>
+                <div class="features-grid">
+                    <div class="glass-card feature-card">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                <path d="M2 12h20"></path>
+                            </svg>
+                        </div>
+                        <h3>Local Matches</h3>
+                        <p>Search based on specific venue locations like your housing society clubhouse, terrace, or municipal ground courts.</p>
+                    </div>
+
+                    <div class="glass-card feature-card">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <h3>Availability Matcher</h3>
+                        <p>Fill in your weekly shift grid. Our system calculates match suggestions where availabilities overlap.</p>
+                    </div>
+
+                    <div class="glass-card feature-card">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                        <h3>Safe & Inclusive Space</h3>
+                        <p>Women-only matching toggles and profile hide options keep your coordinate details secure until you accept a request.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Game Categories Preview -->
+            <section class="games-preview-section">
+                <div class="section-header">
+                    <h2>Popular Games Categories</h2>
+                    <p>Discover matches across indoor and outdoor categories.</p>
+                </div>
+                <div class="games-grid" id="landing-games-grid">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Section 2: Auth Page (Login / Register) -->
+    <div class="app-section" id="section-auth">
+        <div class="container auth-wrapper">
+            <div class="glass-card auth-card">
+                <div class="auth-header">
+                    <h2 id="auth-header-title">Welcome Back</h2>
+                    <p id="auth-header-desc">Sign in to find playing partners and coordinate matches.</p>
+                </div>
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                    
+                    <div class="form-group register-only" style="display:none;">
+                        <label for="auth-fullname">Full Name</label>
+                        <input type="text" class="input-control" id="auth-fullname" placeholder="Aishwarya Roy">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="auth-username">Username</label>
+                        <input type="text" class="input-control" id="auth-username" required placeholder="aishwarya_r">
+                    </div>
+
+                    <div class="form-group register-only" style="display:none;">
+                        <label for="auth-email">Email Address</label>
+                        <input type="email" class="input-control" id="auth-email" placeholder="aishwarya@gmail.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="auth-password">Password</label>
+                        <input type="password" class="input-control" id="auth-password" required placeholder="••••••••">
+                    </div>
+
+                    <div class="form-group register-only" style="display:none;">
+                        <label for="auth-gender">Gender</label>
+                        <select class="input-control select-control" id="auth-gender">
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group register-only" style="display:none;">
+                        <label for="auth-location">Default Playing Location</label>
+                        <select class="input-control select-control" id="auth-location">
+                            <option value="Society clubhouse">Society clubhouse</option>
+                            <option value="Home">Home</option>
+                            <option value="Local ground">Local ground</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;" id="auth-submit-btn">Login</button>
+                </form>
+                
+                <div class="auth-footer" id="auth-toggle-prompt">
+                    Don't have an account? <a href="#" onclick="toggleAuthView('register'); return false;">Register Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: User Dashboard -->
+    <div class="app-section" id="section-dashboard">
+        <div class="container">
+            <div class="dashboard-grid">
+                
+                <!-- Main Dashboard Left -->
+                <div class="dashboard-main">
+                    
+                    <!-- Welcome Header Banner -->
+                    <div class="welcome-banner">
+                        <div class="welcome-text">
+                            <h2>Welcome, <span id="dash-welcome-name">Player</span>! 👋</h2>
+                            <p>Check pending requests, find active club events, or find matches in your neighborhood ground.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="navigateTo('finder')">Find Players</button>
+                    </div>
+
+                    <!-- Profile Incomplete Alert Banner -->
+                    <div class="glass-card" id="dash-profile-completion-box" style="border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.03); display: none;">
+                        <div style="display: flex; gap: 16px; align-items: center;">
+                            <span style="font-size: 24px;">⚠️</span>
+                            <div>
+                                <h4 style="font-size: 16px; color: var(--warning);">Incomplete Match Profile</h4>
+                                <p style="font-size: 13px; color: var(--text-muted);">Please select your preferred sports and check availability slots on your profile so other partners can match with you.</p>
+                            </div>
+                            <button class="btn btn-accent btn-sm" style="margin-left: auto;" onclick="navigateTo('profile')">Edit Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- Personal Metrics Row -->
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">📤</div>
+                            <div class="stat-info">
+                                <h4>Sent Requests</h4>
+                                <span id="dash-stat-sent">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon secondary">📥</div>
+                            <div class="stat-info">
+                                <h4>Received</h4>
+                                <span id="dash-stat-received">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon accent">🤝</div>
+                            <div class="stat-info">
+                                <h4>Confirmed Matches</h4>
+                                <span id="dash-stat-confirmed">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Play Requests Dashboard Panel -->
+                    <div class="glass-card">
+                        <div class="dashboard-panel-header">
+                            <h3>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                                Pending Play Invites
+                            </h3>
+                            <button class="btn btn-secondary btn-sm" onclick="navigateTo('requests')">View All</button>
+                        </div>
+                        <div id="dash-requests-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Dashboard Right -->
+                <div class="dashboard-sidebar">
+                    <div class="glass-card">
+                        <div class="dashboard-panel-header">
+                            <h3>Confirmed Play Logs</h3>
+                        </div>
+                        <div class="quick-activities-list" id="dash-activities-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="background: linear-gradient(135deg, rgba(20, 184, 166, 0.05) 0%, rgba(22, 28, 45, 0.6) 100%);">
+                        <h4 style="margin-bottom: 12px; font-size:16px;">💡 Safety & Rules</h4>
+                        <ul style="font-size: 13px; color: var(--text-muted); padding-left: 16px; display:flex; flex-direction:column; gap:8px;">
+                            <li>Coordinate only in public clubhouse lobbies or grounds.</li>
+                            <li>Enable the women-only match toggle in profile settings if preferred.</li>
+                            <li>Toggle contact hide features to prevent random calls.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: Player Finder Explorer -->
+    <div class="app-section" id="section-finder">
+        <div class="container">
+            <div class="finder-layout">
+                
+                <!-- Filters Left Sidebar -->
+                <aside class="glass-card filter-sidebar">
+                    <h3 style="font-size: 18px; margin-bottom: 20px;">Filters</h3>
+                    
+                    <!-- Safety Inclusivity Filter (Women players only) -->
+                    <div class="filter-group" style="display:none;">
+                        <label>Safety Matching</label>
+                        <label class="checkbox-label" style="color: var(--secondary); font-weight:600;">
+                            <input type="checkbox" id="safety-women-toggle">
+                            <span>👩 Women Players Only</span>
+                        </label>
+                    </div>
+
+                    <!-- Games categories filter -->
+                    <div class="filter-group">
+                        <label>Games</label>
+                        <div class="filter-checkbox-list" id="filter-games-list">
+                            <!-- Checkboxes added dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Playing Locations -->
+                    <div class="filter-group">
+                        <label>Playing Location</label>
+                        <div class="filter-checkbox-list">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="location-filter" value="Society clubhouse" onchange="updateFilters()">
+                                <span>Society clubhouse</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="location-filter" value="Local ground" onchange="updateFilters()">
+                                <span>Local ground</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="location-filter" value="Home" onchange="updateFilters()">
+                                <span>Home</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Skill levels -->
+                    <div class="filter-group">
+                        <label>Skill Level</label>
+                        <div class="filter-checkbox-list">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="skill-filter" value="beginner" onchange="updateFilters()">
+                                <span>Beginner</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="skill-filter" value="intermediate" onchange="updateFilters()">
+                                <span>Intermediate</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="skill-filter" value="advanced" onchange="updateFilters()">
+                                <span>Advanced</span>
+                            </label>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Search Results Right Content -->
+                <div class="finder-content">
+                    <div class="search-bar-row">
+                        <div class="search-input-wrapper">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" class="input-control" id="search-player-input" placeholder="Search players by name or bio details...">
+                        </div>
+                    </div>
+
+                    <div class="player-cards-grid" id="player-cards-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 5: Play Requests Dashboard (Tabs: Inbox, Outbox, Confirmed) -->
+    <div class="app-section" id="section-requests">
+        <div class="container">
+            <div class="glass-card" style="min-height: 480px;">
+                <div class="tabs-navigation">
+                    <button class="tab-btn active" id="tab-btn-incoming" onclick="setRequestsTab('incoming')">Incoming Invites</button>
+                    <button class="tab-btn" id="tab-btn-sent" onclick="setRequestsTab('sent')">Sent Requests</button>
+                    <button class="tab-btn" id="tab-btn-history" onclick="setRequestsTab('history')">Match History / Confirmed</button>
+                </div>
+                
+                <div class="requests-list" id="requests-board-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 6: Communities Hub -->
+    <div class="app-section" id="section-communities">
+        <div class="container">
+            <div class="dashboard-panel-header" style="border:none;">
+                <h2>Society Clubhouses & Neighborhood Groups</h2>
+                <button class="btn btn-primary" onclick="openCreateGroupModal()">Create Community Group</button>
+            </div>
+            
+            <div class="communities-grid" id="communities-list">
+                <!-- Loaded dynamically -->
+            </div>
+
+            <!-- Recurring Scheduled Event Sessions -->
+            <div class="community-sessions-section">
+                <div class="dashboard-panel-header">
+                    <h3>Weekly Club Play Events</h3>
+                </div>
+                <div class="community-sessions-list" id="community-sessions-list">
+                    <!-- RSVP sessions populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 7: User Profile Manager Settings -->
+    <div class="app-section" id="section-profile">
+        <div class="container">
+            <form onsubmit="saveProfile(event)" class="profile-layout">
+                
+                <!-- Left Column Form Fields -->
+                <div class="profile-card-col">
+                    <div class="glass-card">
+                        <h3 style="font-size:20px; margin-bottom:24px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:12px;">Edit Profile</h3>
+                        
+                        <div class="form-group">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" class="input-control" id="profile-name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profile-email">Email Address</label>
+                            <input type="email" class="input-control" id="profile-email" required>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div class="form-group">
+                                <label for="profile-gender">Gender</label>
+                                <select class="input-control select-control" id="profile-gender">
+                                    <option value="female">Female</option>
+                                    <option value="male">Male</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-location">Default Play Venue</label>
+                                <select class="input-control select-control" id="profile-location">
+                                    <option value="Society clubhouse">Society clubhouse</option>
+                                    <option value="Home">Home</option>
+                                    <option value="Local ground">Local ground</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div class="form-group">
+                                <label for="profile-skill">Game Skill Level</label>
+                                <select class="input-control select-control" id="profile-skill">
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-contact">Mobile/WhatsApp Number</label>
+                                <input type="text" class="input-control" id="profile-contact" placeholder="+91 XXXXX XXXXX">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profile-bio">About Me / Bio</label>
+                            <textarea class="input-control" id="profile-bio" rows="3" placeholder="Tell other players about your style, who you are looking to play with..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Safety Controls Panel -->
+                    <div class="glass-card" style="border-color: rgba(20, 184, 166, 0.25);">
+                        <h3 style="font-size:18px; margin-bottom:16px; color: var(--secondary);">Inclusivity & Safety Features</h3>
+                        <div class="filter-checkbox-list">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="profile-safety-gender">
+                                <span><strong>Women-Only Match Search</strong> (Only allow matching requests from players of my gender)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="profile-safety-contact">
+                                <span><strong>Hide Mobile Number</strong> (Only show my contact phone details to players whose requests I accept)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column Custom Checklists & Schedule Availability Grid -->
+                <div class="profile-card-col">
+                    <!-- Preferred Games selection -->
+                    <div class="glass-card">
+                        <h3 style="font-size:18px; margin-bottom:16px;">Preferred Sports / Games</h3>
+                        <div class="game-select-checkbox-grid" id="profile-games-checklist">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Weekly availability matrix editor -->
+                    <div class="glass-card">
+                        <h3 style="font-size:18px; margin-bottom:8px;">Availability Calendar</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Click on grid slots to select your typical playing periods.</p>
+                        
+                        <div class="availability-grid-container" id="profile-availability-grid">
+                            <!-- Grid populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:16px;">
+                        <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Profile Settings</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Section 8: Admin Control Dashboard -->
+    <div class="app-section" id="section-admin">
+        <div class="container">
+            <h2 style="margin-bottom: 24px;">Platform Admin Control Center</h2>
+            
+            <!-- KPIs -->
+            <div class="admin-stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon primary">👥</div>
+                    <div class="stat-info">
+                        <h4>Platform Players</h4>
+                        <span id="admin-kpi-users">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon secondary">📨</div>
+                    <div class="stat-info">
+                        <h4>Active Requests</h4>
+                        <span id="admin-kpi-requests">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon accent">📈</div>
+                    <div class="stat-info">
+                        <h4>Matchmaking Rate</h4>
+                        <span id="admin-kpi-matches">0%</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">🛡️</div>
+                    <div class="stat-info">
+                        <h4>Safety Actions</h4>
+                        <span>Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Layout Panel grids -->
+            <div class="admin-layout">
+                
+                <!-- Users list and moderator controls -->
+                <div class="glass-card admin-table-card">
+                    <h3>Registered Platform Users</h3>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Gender</th>
+                                    <th>Preferred Location</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Games categories builder and listing -->
+                <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:30px; margin-top:20px;">
+                    
+                    <div class="glass-card admin-table-card">
+                        <h3>Game Categories</h3>
+                        <div class="table-wrapper">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Icon</th>
+                                        <th>Game Title</th>
+                                        <th>Category Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-categories-table">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <h3>Add Game Category</h3>
+                        <form onsubmit="adminAddCategory(event)" style="margin-top:16px; display:flex; flex-direction:column; gap:16px;">
+                            <div class="form-group">
+                                <label for="admin-game-name">Game Name</label>
+                                <input type="text" class="input-control" id="admin-game-name" required placeholder="Squash / Football">
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-game-icon">Emoji Icon</label>
+                                <input type="text" class="input-control" id="admin-game-icon" required value="🎮">
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-game-category">Category Type</label>
+                                <select class="input-control select-control" id="admin-game-category">
+                                    <option value="indoor">Indoor Game</option>
+                                    <option value="outdoor">Outdoor Game</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%;">Create Category</button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DIALOGS -->
+
+    <!-- Modal 1: Play Match Request Builder -->
+    <div class="modal-overlay" id="request-modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Request Play Session</h3>
+                <button class="modal-close-btn" onclick="closeRequestModal()">&times;</button>
+            </div>
+            <form onsubmit="submitPlayRequest(event)">
+                <div class="modal-body" style="display:flex; flex-direction:column; gap:16px;">
+                    <p style="font-size:14px; color:var(--text-muted);">Coordinate a match with <strong id="modal-request-recipient-name" style="color:var(--text-main);">Player</strong></p>
+                    
+                    <div class="form-group">
+                        <label for="modal-request-game">Select Game Category</label>
+                        <select class="input-control select-control" id="modal-request-game" required>
+                            <!-- Dynamically loaded based on player matching -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-request-location">Location / Venue</label>
+                        <select class="input-control select-control" id="modal-request-location" required>
+                            <option value="Society clubhouse">Society clubhouse</option>
+                            <option value="Local ground">Local ground</option>
+                            <option value="Home">Home</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-request-time">Select Time / Shift Slot</label>
+                        <select class="input-control select-control" id="modal-request-time" required>
+                            <!-- Populated with common slots -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-request-message">Invitation Message</label>
+                        <textarea class="input-control" id="modal-request-message" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="closeRequestModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Create Community Group -->
+    <div class="modal-overlay" id="group-modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Create Community Group</h3>
+                <button class="modal-close-btn" onclick="closeCreateGroupModal()">&times;</button>
+            </div>
+            <form onsubmit="submitCreateCommunityGroup(event)">
+                <div class="modal-body" style="display:flex; flex-direction:column; gap:16px;">
+                    <div class="form-group">
+                        <label for="modal-group-name">Group / Society Title</label>
+                        <input type="text" class="input-control" id="modal-group-name" required placeholder="e.g. Block C Clubhouse Table Tennis">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-group-desc">Description</label>
+                        <textarea class="input-control" id="modal-group-desc" rows="3" required placeholder="Describe the purpose, preferred timing, skill level of players in the housing society..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="closeCreateGroupModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Create Group</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Alerts container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
